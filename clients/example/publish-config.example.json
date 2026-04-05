@@ -1,0 +1,66 @@
+{
+  "apiBaseUrl": "https://your-api.example.com/api",
+
+  "_comment": "Extra headers sent with every request (e.g. to bypass WAF/Cloudflare)",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
+    "Origin": "https://your-admin.example.com",
+    "Referer": "https://your-admin.example.com/"
+  },
+
+  "_comment_auth": "Auth config. tokenPath is a dot-path to extract the token from the login response.",
+  "auth": {
+    "method": "bearer",
+    "endpoint": "/auth/login",
+    "requestBody": {
+      "email": "your-email@example.com",
+      "password": "your-password"
+    },
+    "tokenPath": "data.token"
+  },
+
+  "_comment_content": "'html' = convert markdown to HTML before posting. 'markdown' = send raw markdown.",
+  "contentFormat": "html",
+
+  "_comment_categories": "Category API. Use {{name}} and {{slug}} as placeholders in createBody.",
+  "categories": {
+    "listEndpoint": "/categories",
+    "createEndpoint": "/categories",
+    "createBody": {
+      "name": "{{name}}",
+      "slug": "{{slug}}",
+      "description": "{{name}}"
+    },
+    "responseIdField": "id",
+    "responseSlugField": "slug"
+  },
+
+  "_comment_image": "Image upload. fieldName is the multipart form field name.",
+  "imageUpload": {
+    "endpoint": "/upload?path=blog%2Fimages",
+    "fieldName": "file",
+    "responsePathField": "url"
+  },
+
+  "_comment_post": "Post create API. Use {{post.field}}, {{content_html}}, {{image_url}}, {{category_ids}}, {{schema_json}}, {{now_iso}} as placeholders.",
+  "post": {
+    "createEndpoint": "/posts",
+    "responseIdField": "id",
+    "body": {
+      "title": "{{post.title}}",
+      "slug": "{{post.slug}}",
+      "content": "{{content_html}}",
+      "excerpt": "{{post.excerpt}}",
+      "featuredImageUrl": "{{image_url}}",
+      "featuredImageAlt": "{{post.featuredImage.alt}}",
+      "status": "published",
+      "publishedAt": "{{now_iso}}",
+      "categoryIds": "{{category_ids}}",
+      "authorId": "your-author-uuid-here",
+      "schemaMarkup": "{{schema_json}}",
+      "canonicalUrl": "{{post.seo.canonicalUrl}}",
+      "metaTitle": "{{post.seo.metaTitle}}",
+      "metaDescription": "{{post.seo.metaDescription}}"
+    }
+  }
+}

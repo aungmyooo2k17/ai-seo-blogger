@@ -90,6 +90,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._run_job("generate", body)
         elif path == "/api/batch":
             self._run_job("batch", body)
+        elif path == "/api/publish":
+            self._run_job("publish", body)
         elif path == "/api/stop":
             self._stop_job(body)
         else:
@@ -132,6 +134,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             cmd = ["bash", os.path.join(SCRIPTS_DIR, "generate.sh"), client, slug]
         elif action == "batch":
             cmd = ["bash", os.path.join(SCRIPTS_DIR, "batch.sh"), client]
+        elif action == "publish":
+            slug = body.get("slug", "")
+            if slug:
+                cmd = ["bash", os.path.join(SCRIPTS_DIR, "publish.sh"), client, slug]
+            else:
+                cmd = ["bash", os.path.join(SCRIPTS_DIR, "publish.sh"), client]
         else:
             self._json_response(400, {"error": "Unknown action"})
             return

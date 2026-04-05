@@ -476,6 +476,9 @@
         <div class="separator"></div>
         <span class="label">Generate:</span>
         <button class="btn btn-success" id="batchBtn">Run Batch (today's posts)</button>
+        <div class="separator"></div>
+        <span class="label">Publish:</span>
+        <button class="btn btn-warning" id="publishBtn">Publish (today's generated)</button>
       </div>
     </div>
 
@@ -772,7 +775,10 @@
     function setButtonsDisabled(disabled) {
       planBtn.disabled = disabled;
       batchBtn.disabled = disabled;
+      publishBtn.disabled = disabled;
     }
+
+    const publishBtn = document.getElementById('publishBtn');
 
     planBtn.addEventListener('click', () => {
       const client = clientSelect.value;
@@ -784,6 +790,12 @@
       const client = clientSelect.value;
       if (!client) return;
       runAction('batch', { client });
+    });
+
+    publishBtn.addEventListener('click', () => {
+      const client = clientSelect.value;
+      if (!client) return;
+      runAction('publish', { client });
     });
 
     clientSelect.addEventListener('change', () => loadPlanner(clientSelect.value));
@@ -892,9 +904,12 @@
           posts.forEach(post => {
             const s = post.status || 'planned';
             const slug = post.suggestedSlug || '';
-            const genBtn = s === 'planned' && slug
-              ? `<button class="btn btn-primary" style="font-size:11px; padding:2px 8px; margin-top:6px;" onclick="runAction('generate',{client:'${data.client}',slug:'${slug}'})">Generate</button>`
-              : '';
+            let cardBtn = '';
+            if (s === 'planned' && slug) {
+              cardBtn = `<button class="btn btn-primary" style="font-size:11px; padding:2px 8px; margin-top:6px;" onclick="runAction('generate',{client:'${data.client}',slug:'${slug}'})">Generate</button>`;
+            } else if (s === 'generated' && slug) {
+              cardBtn = `<button class="btn btn-warning" style="font-size:11px; padding:2px 8px; margin-top:6px;" onclick="runAction('publish',{client:'${data.client}',slug:'${slug}'})">Publish</button>`;
+            }
             html += `
               <div class="post-card status-${s}">
                 <div class="post-title">${post.suggestedTitle || 'Untitled'}</div>
@@ -904,7 +919,7 @@
                   ${(post.categories || []).map(c => `<span class="tag category">${c}</span>`).join('')}
                   <span class="tag words">${post.targetWordCount || 0} words</span>
                 </div>
-                ${genBtn}
+                ${cardBtn}
               </div>
             `;
           });

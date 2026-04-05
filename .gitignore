@@ -5,6 +5,10 @@ clients/*
 # Generated output (even for example)
 clients/*/output/
 
+# Credentials (never commit)
+**/publish-config.json
+**/blog-api.md
+
 # Cron logs
 clients/*/cron.log
 
