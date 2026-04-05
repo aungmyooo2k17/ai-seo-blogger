@@ -1,21 +1,25 @@
 # AI SEO Blogger
 
-Autonomous blog generation system powered by Claude Code CLI. Plans weekly content, generates SEO/AEO-optimized blog posts, and outputs standardized JSON + Markdown files.
+Autonomous blog generation and publishing system powered by Claude Code CLI. Plans weekly content, generates SEO/AEO-optimized blog posts, and publishes them to any backend API.
 
 Built for managing multiple clients from a single system.
 
 ## How It Works
 
-1. **Plan** — Claude reads your keyword bank and creates a weekly schedule
-2. **Generate** — Claude writes each blog post (markdown + metadata + schema + images)
-3. **Publish** — Your external scripts pull from the output directory and push to any backend
+```
+Plan → Generate → Publish
+```
+
+1. **Plan** — Claude reads your keyword bank and creates a weekly schedule (N posts/day)
+2. **Generate** — Claude writes each blog post (markdown + metadata + JSON-LD schema + Unsplash images)
+3. **Publish** — Pushes generated posts to your backend API (config-driven, works with any REST API)
 
 ## Directory Structure
 
 ```
 blogger/
 ├── CLAUDE.md                          # Instructions for Claude Code
-├── clients.json                       # List of active clients
+├── clients.json                       # List of active clients (for web UI)
 ├── server.py                          # Web server (static files + API)
 ├── serve.sh                           # Start the server
 ├── clients/
@@ -28,6 +32,7 @@ blogger/
 │       │   ├── competitors/           # Per-competitor analysis
 │       │   └── our-posts.md           # Index of published posts
 │       ├── planner.json               # Keyword bank + weekly schedule
+│       ├── publish-config.json        # API config for publishing (credentials, endpoints, body templates)
 │       └── output/
 │           └── {slug}/
 │               ├── post.json          # Structured post metadata
@@ -36,11 +41,13 @@ blogger/
 ├── templates/
 │   ├── post-schema.json               # Standard post.json structure
 │   ├── content-skeleton.md            # Markdown content template
-│   └── planner-viewer.html            # Web UI for planning & monitoring
+│   └── planner-viewer.html            # Web UI for planning, generating & publishing
 ├── scripts/
 │   ├── plan.sh                        # Generate weekly plan
 │   ├── generate.sh                    # Generate one post
-│   └── batch.sh                       # Generate all today's posts
+│   ├── batch.sh                       # Generate all today's posts
+│   ├── publish.sh                     # Publish posts to backend API
+│   └── publish.py                     # Generic publish engine (config-driven)
 └── cron/
     └── schedule.md                    # Cron job examples
 ```
@@ -48,7 +55,7 @@ blogger/
 ## Requirements
 
 - [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code)
-- Python 3 (for the web server, no pip packages needed)
+- Python 3 (for web server and publish script — no pip packages needed)
 - Bash
 
 ## Quick Start
@@ -114,7 +121,17 @@ This creates a 7-day schedule with 3 posts per day from your keyword bank.
 ./scripts/generate.sh yourclient your-post-slug
 ```
 
-### 5. Use the web UI
+### 5. Publish posts
+
+```bash
+# Publish all generated posts for today
+./scripts/publish.sh yourclient
+
+# Or publish a specific post
+./scripts/publish.sh yourclient your-post-slug
+```
+
+### 6. Use the web UI
 
 ```bash
 ./serve.sh
@@ -123,11 +140,85 @@ This creates a 7-day schedule with 3 posts per day from your keyword bank.
 
 The web UI lets you:
 - Select a client from the dropdown
-- Run Plan (with configurable posts/day)
-- Run Batch (generates all today's planned posts)
-- Generate individual posts
-- Monitor progress with live log and elapsed timer
-- Stop running jobs
+- **Run Plan** — create weekly schedule (configurable posts/day)
+- **Run Batch** — generate all today's planned posts
+- **Publish** — push today's generated posts to the backend API
+- **Per-card actions** — generate or publish individual posts
+- **Live log** — monitor progress with elapsed timer
+- **Stop** — kill running jobs
+
+## Publishing Setup
+
+Publishing is config-driven via `publish-config.json`. The publish engine is generic — it works with any REST API by using templates.
+
+Copy the example config:
+```bash
+cp clients/example/publish-config.example.json clients/yourclient/publish-config.json
+```
+
+### Config structure
+
+```json
+{
+  "apiBaseUrl": "https://your-api.example.com/api",
+  "headers": { "User-Agent": "...", "Origin": "..." },
+
+  "auth": {
+    "endpoint": "/auth/login",
+    "requestBody": { "email": "...", "password": "..." },
+    "tokenPath": "data.token"
+  },
+
+  "contentFormat": "html",
+
+  "categories": {
+    "listEndpoint": "/categories",
+    "createEndpoint": "/categories",
+    "createBody": { "name": "{{name}}", "slug": "{{slug}}" },
+    "responseIdField": "id"
+  },
+
+  "imageUpload": {
+    "endpoint": "/upload?path=blog/images",
+    "fieldName": "file",
+    "responsePathField": "url"
+  },
+
+  "post": {
+    "createEndpoint": "/posts",
+    "responseIdField": "id",
+    "body": {
+      "title": "{{post.title}}",
+      "slug": "{{post.slug}}",
+      "content": "{{content_html}}",
+      "excerpt": "{{post.excerpt}}",
+      "categoryIds": "{{category_ids}}",
+      "schemaMarkup": "{{schema_json}}",
+      "status": "published"
+    }
+  }
+}
+```
+
+### Available template variables
+
+| Variable | Description |
+|---|---|
+| `{{post.title}}` | Post title from post.json |
+| `{{post.slug}}` | URL slug |
+| `{{post.excerpt}}` | Post excerpt |
+| `{{post.seo.metaTitle}}` | SEO meta title |
+| `{{post.seo.metaDescription}}` | SEO meta description |
+| `{{post.seo.canonicalUrl}}` | Canonical URL |
+| `{{post.featuredImage.alt}}` | Image alt text |
+| `{{content_html}}` | Content converted to HTML |
+| `{{content_md}}` | Raw markdown content |
+| `{{image_url}}` | Uploaded image URL/path from API response |
+| `{{category_ids}}` | Array of resolved category IDs |
+| `{{schema_json}}` | JSON-LD schema as string |
+| `{{now_iso}}` | Current UTC timestamp (ISO 8601) |
+
+Use dot notation to access nested fields from `post.json` (e.g. `{{post.keywords.primary}}`).
 
 ## Output Format
 
@@ -159,26 +250,42 @@ Each generated post produces:
 
 **images/** — featured image downloaded from Unsplash
 
+## Post Lifecycle
+
+```
+planned → generated → published
+```
+
+| Status | Meaning |
+|---|---|
+| `planned` | Scheduled in planner, not yet written |
+| `generating` | Claude is currently writing this post |
+| `generated` | Post files created in output directory |
+| `published` | Pushed to backend API |
+
 ## Automation with Cron
 
 ```cron
-# Plan every Monday at 6am
+# Plan every Monday at 6am (3 posts per day)
 0 6 * * 1  /path/to/scripts/plan.sh yourclient 3
 
 # Generate daily at 8am
 0 8 * * *  /path/to/scripts/batch.sh yourclient
+
+# Publish daily at 12pm (after generation finishes)
+0 12 * * *  /path/to/scripts/publish.sh yourclient
 ```
 
-See `cron/schedule.md` for multi-client examples.
+See `cron/schedule.md` for multi-client examples with staggered times.
 
 ## Multi-Client Setup
 
-Each client has its own knowledge base, keywords, and output. They all share the same templates, scripts, and CLAUDE.md instructions.
+Each client has its own knowledge base, keywords, publish config, and output. They all share the same templates, scripts, and CLAUDE.md instructions.
 
 ```
-clients/client-a/  →  your script  →  Client A backend
-clients/client-b/  →  your script  →  Client B backend
-clients/client-c/  →  your script  →  Client C backend
+clients/freshcars/   → publish-config.json → FreshCars API
+clients/client-b/    → publish-config.json → Client B API
+clients/client-c/    → publish-config.json → Client C API
 ```
 
 Only `clients/example/` is tracked in git. Real client folders are gitignored.
