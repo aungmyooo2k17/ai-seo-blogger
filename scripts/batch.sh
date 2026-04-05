@@ -1,14 +1,12 @@
 #!/bin/bash
-# Usage: ./scripts/batch.sh <client-name> [count]
-# Generates multiple posts for today from the planner.
-# Default: generates all planned posts for today. Pass a count to limit.
+# Usage: ./scripts/batch.sh <client-name>
+# Generates all planned posts for today from the planner.
 
-set -euo pipefail
+set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-CLIENT="${1:?Usage: batch.sh <client-name> [count]}"
-MAX_COUNT="${2:-0}"
+CLIENT="${1:?Usage: batch.sh <client-name>}"
 CLIENT_DIR="$PROJECT_DIR/clients/$CLIENT"
 TODAY=$(date '+%Y-%m-%d')
 
@@ -24,41 +22,54 @@ if [ ! -f "$PLANNER" ]; then
   exit 1
 fi
 
-echo "[batch] Client: $CLIENT | Date: $TODAY | Max: ${MAX_COUNT:-all}"
+echo "[batch] Client: $CLIENT | Date: $TODAY"
 
-# Extract today's planned slugs from planner.json
+# Extract ALL planned slugs for today (handles both array and object format)
 SLUGS=$(python3 -c "
 import json, sys
-with open('$PLANNER') as f:
-    data = json.load(f)
-posts = data.get('schedule', {}).get('$TODAY', [])
-planned = [p['suggestedSlug'] for p in posts if p.get('status') == 'planned']
-max_count = int('$MAX_COUNT')
-if max_count > 0:
-    planned = planned[:max_count]
-print('\n'.join(planned))
-" 2>/dev/null)
+try:
+    with open('$PLANNER') as f:
+        data = json.load(f)
+    entry = data.get('schedule', {}).get('$TODAY', [])
+    posts = entry if isinstance(entry, list) else [entry]
+    planned = [p['suggestedSlug'] for p in posts if p.get('status') == 'planned' and p.get('suggestedSlug')]
+    print('\n'.join(planned))
+except Exception as e:
+    print(f'Error reading planner: {e}', file=sys.stderr)
+    sys.exit(1)
+")
 
 if [ -z "$SLUGS" ]; then
   echo "[batch] No planned posts found for $TODAY"
   exit 0
 fi
 
-COUNT=0
 TOTAL=$(echo "$SLUGS" | wc -l)
-echo "[batch] Found $TOTAL posts to generate"
+echo "[batch] Found $TOTAL posts to generate for today"
+echo "[batch] Slugs: $SLUGS"
 
-while IFS= read -r slug; do
+COUNT=0
+FAILED=0
+
+for slug in $SLUGS; do
   COUNT=$((COUNT + 1))
   echo ""
   echo "============================================"
   echo "[batch] Post $COUNT/$TOTAL: $slug"
   echo "============================================"
 
-  "$SCRIPT_DIR/generate.sh" "$CLIENT" "$slug"
+  if "$SCRIPT_DIR/generate.sh" "$CLIENT" "$slug" </dev/null; then
+    echo "[batch] Completed: $slug"
+  else
+    echo "[batch] FAILED: $slug (exit code: $?) — continuing with next post"
+    FAILED=$((FAILED + 1))
+  fi
 
-  echo "[batch] Completed: $slug"
-done <<< "$SLUGS"
+done
 
 echo ""
-echo "[batch] All done. Generated $COUNT posts for $CLIENT on $TODAY."
+echo "============================================"
+echo "[batch] Finished. Generated $((COUNT - FAILED))/$TOTAL posts for $CLIENT on $TODAY."
+if [ "$FAILED" -gt 0 ]; then
+  echo "[batch] $FAILED post(s) failed."
+fi

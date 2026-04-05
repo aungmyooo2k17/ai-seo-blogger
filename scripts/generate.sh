@@ -2,7 +2,7 @@
 # Usage: ./scripts/generate.sh <client-name> <slug>
 # Generates a single blog post from the planner.
 
-set -euo pipefail
+set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
@@ -31,7 +31,7 @@ echo "[generate] Output: $OUTPUT_DIR"
 
 cd "$PROJECT_DIR"
 
-claude --dangerously-skip-permissions -p \
+stdbuf -oL -eL claude --dangerously-skip-permissions --verbose --output-format stream-json -p \
   "You are running in GENERATE mode for client: $CLIENT, slug: $SLUG
 
 Read CLAUDE.md for full instructions.
@@ -48,6 +48,6 @@ Steps:
 9. Update the post status to 'generated' in clients/$CLIENT/planner.json
 10. Append the new post to clients/$CLIENT/knowledge-base/our-posts.md
 
-Follow CLAUDE.md GENERATE mode instructions exactly."
+Follow CLAUDE.md GENERATE mode instructions exactly." 2>&1
 
 echo "[generate] Done: $SLUG"

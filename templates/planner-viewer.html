@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blog Planner Viewer</title>
+  <link rel="icon" href="data:,">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -14,6 +15,215 @@
       padding: 24px;
       min-height: 100vh;
     }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .top-bar h1 {
+      font-size: 24px;
+      font-weight: 600;
+      color: #f0f3f6;
+    }
+
+    .top-bar-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .client-select {
+      background: #161b22;
+      border: 1px solid #30363d;
+      color: #e1e4e8;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      min-width: 180px;
+    }
+
+    .client-select:focus {
+      outline: none;
+      border-color: #58a6ff;
+    }
+
+    .client-select option {
+      background: #161b22;
+      color: #e1e4e8;
+    }
+
+    .btn {
+      background: #21262d;
+      border: 1px solid #30363d;
+      color: #8b949e;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: #30363d;
+      color: #e1e4e8;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #1f6feb;
+      border-color: #388bfd;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #388bfd;
+    }
+
+    .btn-success {
+      background: #238636;
+      border-color: #2ea043;
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #2ea043;
+    }
+
+    .btn-warning {
+      background: #9e6a03;
+      border-color: #d29922;
+      color: #fff;
+    }
+
+    .btn-warning:hover {
+      background: #bb8009;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 10px;
+    }
+
+    .action-bar .label {
+      font-size: 13px;
+      color: #8b949e;
+      margin-right: 4px;
+    }
+
+    .action-bar .separator {
+      width: 1px;
+      height: 24px;
+      background: #30363d;
+      margin: 0 4px;
+    }
+
+    .log-panel {
+      margin-top: 24px;
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .log-header {
+      padding: 12px 16px;
+      background: #161b22;
+      border-bottom: 1px solid #21262d;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .log-header h3 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .log-status {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .log-status.running { background: #2d2200; color: #d29922; }
+    .log-status.completed { background: #0f2d16; color: #3fb950; }
+    .log-status.failed { background: #3d1117; color: #f85149; }
+    .log-status.stopped { background: #3d1117; color: #f85149; }
+    .log-status.timeout { background: #3d1117; color: #f85149; }
+
+    .log-timer {
+      font-size: 12px;
+      color: #8b949e;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .btn-stop {
+      background: #da3633;
+      border-color: #f85149;
+      color: #fff;
+    }
+
+    .btn-stop:hover {
+      background: #f85149;
+    }
+
+    .log-header-right {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .log-body {
+      padding: 16px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: #8b949e;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 48px;
+      color: #8b949e;
+      font-size: 15px;
+    }
+
+    .error-msg {
+      text-align: center;
+      padding: 48px;
+      color: #f85149;
+      font-size: 15px;
+    }
+
+    .empty-state {
+      border: 2px dashed #30363d;
+      border-radius: 12px;
+      padding: 48px;
+      text-align: center;
+    }
+
+    .empty-state p { color: #8b949e; font-size: 15px; }
+    .empty-state .hint { font-size: 13px; color: #6e7681; margin-top: 8px; }
 
     .header {
       display: flex;
@@ -46,24 +256,6 @@
       font-weight: 500;
       color: #60a5fa;
     }
-
-    .drop-zone {
-      border: 2px dashed #30363d;
-      border-radius: 12px;
-      padding: 48px;
-      text-align: center;
-      margin-bottom: 32px;
-      transition: all 0.2s;
-      cursor: pointer;
-    }
-
-    .drop-zone:hover, .drop-zone.dragover {
-      border-color: #58a6ff;
-      background: rgba(88, 166, 255, 0.05);
-    }
-
-    .drop-zone p { color: #8b949e; font-size: 15px; }
-    .drop-zone .hint { font-size: 13px; color: #6e7681; margin-top: 8px; }
 
     .stats {
       display: grid;
@@ -251,8 +443,6 @@
     .priority-medium { color: #d29922; }
     .priority-low { color: #8b949e; }
 
-    input[type="file"] { display: none; }
-
     @media (max-width: 768px) {
       body { padding: 16px; }
       .week-grid { grid-template-columns: 1fr; }
@@ -262,57 +452,344 @@
 <body>
 
   <div id="app">
-    <div class="header">
+    <div class="top-bar">
       <h1>Blog Planner</h1>
+      <div class="top-bar-controls">
+        <select class="client-select" id="clientSelect">
+          <option value="">Select a client...</option>
+        </select>
+        <button class="btn" id="refreshBtn" title="Reload planner data">Refresh</button>
+      </div>
     </div>
 
-    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
-      <p>Drop a <strong>planner.json</strong> file here or click to browse</p>
-      <p class="hint">Supports any client's planner.json file</p>
+    <div id="actionBar" style="display: none;">
+      <div class="action-bar">
+        <span class="label">Plan:</span>
+        <select class="client-select" id="postsPerDay" style="min-width: 100px; padding: 6px 10px;">
+          <option value="1">1 post/day</option>
+          <option value="2">2 posts/day</option>
+          <option value="3" selected>3 posts/day</option>
+          <option value="5">5 posts/day</option>
+          <option value="7">7 posts/day</option>
+        </select>
+        <button class="btn btn-primary" id="planBtn">Run Plan</button>
+        <div class="separator"></div>
+        <span class="label">Generate:</span>
+        <button class="btn btn-success" id="batchBtn">Run Batch (today's posts)</button>
+      </div>
     </div>
-    <input type="file" id="fileInput" accept=".json">
 
-    <div id="content" style="display: none;"></div>
+    <div id="logPanel" style="display: none;">
+      <div class="log-panel">
+        <div class="log-header">
+          <h3 id="logTitle">Job Log</h3>
+          <div class="log-header-right">
+            <span class="log-timer" id="logTimer"></span>
+            <span class="log-status" id="logStatus"></span>
+            <button class="btn btn-stop" id="stopBtn" style="display:none;">Stop</button>
+          </div>
+        </div>
+        <div class="log-body" id="logBody"></div>
+      </div>
+    </div>
+
+    <div id="status"></div>
+    <div id="content"></div>
   </div>
 
   <script>
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('fileInput');
+    const BASE = '..';
+    const clientSelect = document.getElementById('clientSelect');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const status = document.getElementById('status');
     const content = document.getElementById('content');
+    const actionBar = document.getElementById('actionBar');
+    const planBtn = document.getElementById('planBtn');
+    const batchBtn = document.getElementById('batchBtn');
+    const batchCount = document.getElementById('batchCount');
+    const logPanel = document.getElementById('logPanel');
+    const logTitle = document.getElementById('logTitle');
+    const logStatus = document.getElementById('logStatus');
+    const logBody = document.getElementById('logBody');
 
-    dropZone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropZone.classList.add('dragover');
-    });
+    const stopBtn = document.getElementById('stopBtn');
+    const logTimer = document.getElementById('logTimer');
+    const postsPerDay = document.getElementById('postsPerDay');
 
-    dropZone.addEventListener('dragleave', () => {
-      dropZone.classList.remove('dragover');
-    });
+    let activeJobId = null;
+    let pollTimer = null;
+    let timerInterval = null;
+    let jobStartTime = null;
 
-    dropZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropZone.classList.remove('dragover');
-      const file = e.dataTransfer.files[0];
-      if (file) loadFile(file);
-    });
+    async function loadClients() {
+      try {
+        const res = await fetch(`${BASE}/clients.json`);
+        if (!res.ok) throw new Error('clients.json not found');
+        const clients = await res.json();
+        clients.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          clientSelect.appendChild(opt);
+        });
 
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file) loadFile(file);
-    });
-
-    function loadFile(file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(e.target.result);
-          render(data);
-        } catch (err) {
-          alert('Invalid JSON file: ' + err.message);
+        const saved = localStorage.getItem('selectedClient');
+        if (saved && clients.includes(saved)) {
+          clientSelect.value = saved;
+          loadPlanner(saved);
+        } else {
+          showEmpty();
         }
-      };
-      reader.readAsText(file);
+      } catch (err) {
+        status.innerHTML = `<div class="error-msg">Could not load clients.json. Run: <code>./serve.sh</code> from the project root.</div>`;
+      }
     }
+
+    function showEmpty() {
+      content.innerHTML = '';
+      actionBar.style.display = 'none';
+      status.innerHTML = `
+        <div class="empty-state">
+          <p>Select a client from the dropdown to view their weekly plan</p>
+          <p class="hint">Serve this project with: ./serve.sh</p>
+        </div>
+      `;
+    }
+
+    async function loadPlanner(client) {
+      if (!client) { showEmpty(); return; }
+
+      localStorage.setItem('selectedClient', client);
+      status.innerHTML = '<div class="loading">Loading planner...</div>';
+      content.innerHTML = '';
+      actionBar.style.display = 'block';
+
+      try {
+        const res = await fetch(`${BASE}/clients/${client}/planner.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`planner.json not found for "${client}"`);
+        const data = await res.json();
+        status.innerHTML = '';
+        render(data);
+      } catch (err) {
+        status.innerHTML = `<div class="error-msg">${err.message}</div>`;
+        content.innerHTML = '';
+      }
+    }
+
+    // --- API calls ---
+
+    function formatElapsed(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      jobStartTime = Date.now();
+      logTimer.textContent = '0:00';
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const elapsed = (Date.now() - jobStartTime) / 1000;
+        logTimer.textContent = formatElapsed(elapsed);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    async function runAction(action, body) {
+      setButtonsDisabled(true);
+      logPanel.style.display = 'block';
+      logTitle.textContent = `Running: ${action}.sh ${body.client}`;
+      logStatus.textContent = 'running';
+      logStatus.className = 'log-status running';
+      logBody.textContent = 'Starting...\n';
+      stopBtn.style.display = 'inline-block';
+      startTimer();
+
+      try {
+        const res = await fetch(`${BASE}/api/${action}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          logBody.textContent = `Error: ${data.error}`;
+          logStatus.textContent = 'failed';
+          logStatus.className = 'log-status failed';
+          setButtonsDisabled(false);
+          stopBtn.style.display = 'none';
+          stopTimer();
+          return;
+        }
+
+        activeJobId = data.id;
+        logBody.textContent = `Job ${data.id} started. Waiting for output...\n`;
+        pollJob();
+      } catch (err) {
+        logBody.textContent = `Request failed: ${err.message}`;
+        logStatus.textContent = 'failed';
+        logStatus.className = 'log-status failed';
+        setButtonsDisabled(false);
+        stopBtn.style.display = 'none';
+        stopTimer();
+      }
+    }
+
+    async function pollJob() {
+      if (!activeJobId) return;
+
+      try {
+        const res = await fetch(`${BASE}/api/jobs?id=${activeJobId}&t=${Date.now()}`);
+        const job = await res.json();
+
+        const raw = (job.stdout || '') + (job.stderr || '');
+        logBody.textContent = parseStreamOutput(raw) || 'Waiting for output...';
+        logBody.scrollTop = logBody.scrollHeight;
+
+        if (job.status === 'running') {
+          pollTimer = setTimeout(pollJob, 1000);
+        } else {
+          // Job finished
+          logStatus.textContent = job.status;
+          logStatus.className = `log-status ${job.status}`;
+          stopBtn.style.display = 'none';
+          stopTimer();
+
+          // Show final elapsed time
+          if (job.startedAt && job.endedAt) {
+            logTimer.textContent = formatElapsed(job.endedAt - job.startedAt);
+          }
+
+          activeJobId = null;
+          setButtonsDisabled(false);
+
+          // Reload planner after job finishes
+          if (job.status === 'completed' && clientSelect.value) {
+            setTimeout(() => loadPlanner(clientSelect.value), 500);
+          }
+        }
+      } catch (err) {
+        logBody.textContent += `\nPoll error: ${err.message}`;
+        pollTimer = setTimeout(pollJob, 1000);
+      }
+    }
+
+    async function stopJob() {
+      if (!activeJobId) return;
+      stopBtn.disabled = true;
+      stopBtn.textContent = 'Stopping...';
+      try {
+        await fetch(`${BASE}/api/stop`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: activeJobId })
+        });
+      } catch (err) {
+        logBody.textContent += `\nStop failed: ${err.message}`;
+      }
+      stopBtn.disabled = false;
+      stopBtn.textContent = 'Stop';
+    }
+
+    stopBtn.addEventListener('click', stopJob);
+
+    function parseStreamOutput(raw) {
+      const lines = raw.split('\n');
+      const parts = [];
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+
+        // Non-JSON lines (echo from bash scripts)
+        if (!trimmed.startsWith('{')) {
+          parts.push(trimmed);
+          continue;
+        }
+
+        // Try to parse stream-json events
+        try {
+          const evt = JSON.parse(trimmed);
+          switch (evt.type) {
+            case 'assistant':
+              if (evt.message?.content) {
+                for (const block of evt.message.content) {
+                  if (block.type === 'text' && block.text) {
+                    parts.push(block.text);
+                  } else if (block.type === 'tool_use') {
+                    const name = block.name || 'tool';
+                    const input = block.input || {};
+                    if (name === 'Read') {
+                      parts.push(`> Reading: ${input.file_path || '...'}`);
+                    } else if (name === 'Write') {
+                      parts.push(`> Writing: ${input.file_path || '...'}`);
+                    } else if (name === 'Edit') {
+                      parts.push(`> Editing: ${input.file_path || '...'}`);
+                    } else if (name === 'Bash') {
+                      parts.push(`> Running: ${(input.command || '').substring(0, 120)}`);
+                    } else if (name === 'Glob') {
+                      parts.push(`> Searching: ${input.pattern || '...'}`);
+                    } else if (name === 'Grep') {
+                      parts.push(`> Searching for: ${input.pattern || '...'}`);
+                    } else if (name === 'WebSearch') {
+                      parts.push(`> Searching web: ${input.query || '...'}`);
+                    } else if (name === 'WebFetch') {
+                      parts.push(`> Fetching: ${input.url || '...'}`);
+                    } else {
+                      parts.push(`> ${name}`);
+                    }
+                  }
+                }
+              }
+              break;
+            case 'result':
+              if (evt.result) {
+                parts.push(`\n--- Result ---\n${evt.result.substring(0, 200)}`);
+              }
+              break;
+            case 'system':
+              if (evt.message) {
+                parts.push(`[system] ${evt.message}`);
+              }
+              break;
+          }
+        } catch {
+          // Not valid JSON, show as-is
+          parts.push(trimmed);
+        }
+      }
+
+      return parts.join('\n');
+    }
+
+    function setButtonsDisabled(disabled) {
+      planBtn.disabled = disabled;
+      batchBtn.disabled = disabled;
+    }
+
+    planBtn.addEventListener('click', () => {
+      const client = clientSelect.value;
+      if (!client) return;
+      runAction('plan', { client, postsPerDay: parseInt(postsPerDay.value) });
+    });
+
+    batchBtn.addEventListener('click', () => {
+      const client = clientSelect.value;
+      if (!client) return;
+      runAction('batch', { client });
+    });
+
+    clientSelect.addEventListener('change', () => loadPlanner(clientSelect.value));
+    refreshBtn.addEventListener('click', () => {
+      if (clientSelect.value) loadPlanner(clientSelect.value);
+    });
 
     function getDayName(dateStr) {
       const d = new Date(dateStr + 'T00:00:00');
@@ -325,10 +802,12 @@
     }
 
     function render(data) {
-      dropZone.style.display = 'none';
-      content.style.display = 'block';
-
-      const schedule = data.schedule || {};
+      const rawSchedule = data.schedule || {};
+      // Normalize: ensure each date value is an array
+      const schedule = {};
+      for (const [date, val] of Object.entries(rawSchedule)) {
+        schedule[date] = Array.isArray(val) ? val : [val];
+      }
       const dates = Object.keys(schedule).sort();
 
       let totalPosts = 0;
@@ -348,7 +827,7 @@
 
       let html = `
         <div class="header">
-          <h1>Blog Planner</h1>
+          <div></div>
           <div class="header-meta">
             <span class="client-badge">${data.client || 'Unknown Client'}</span>
             <span>Week of ${data.weekOf || 'N/A'}</span>
@@ -381,47 +860,60 @@
             <div class="label">Total Words</div>
           </div>
         </div>
-
-        <div class="week-grid">
       `;
 
-      dates.forEach(date => {
-        const posts = schedule[date];
+      if (dates.length === 0) {
         html += `
-          <div class="day-column">
-            <div class="day-header">
-              <div>
-                <div class="day-name">${getDayName(date)}</div>
-                <div class="day-date">${formatDate(date)}</div>
-              </div>
-              <div class="day-count">${posts.length} post${posts.length !== 1 ? 's' : ''}</div>
-            </div>
-            <div class="day-posts">
+          <div class="empty-state">
+            <p>No schedule found. Run <code>plan.sh ${data.client || 'client'}</code> to generate the weekly plan.</p>
+          </div>
         `;
+      } else {
+        html += '<div class="week-grid">';
 
-        if (posts.length === 0) {
-          html += '<div class="empty-day">No posts scheduled</div>';
-        }
-
-        posts.forEach(post => {
-          const status = post.status || 'planned';
+        dates.forEach(date => {
+          const posts = schedule[date];
           html += `
-            <div class="post-card status-${status}">
-              <div class="post-title">${post.suggestedTitle || 'Untitled'}</div>
-              <div class="post-keyword">${post.keyword || ''}</div>
-              <div class="post-meta">
-                <span class="status-badge ${status}">${status}</span>
-                ${(post.categories || []).map(c => `<span class="tag category">${c}</span>`).join('')}
-                <span class="tag words">${post.targetWordCount || 0} words</span>
+            <div class="day-column">
+              <div class="day-header">
+                <div>
+                  <div class="day-name">${getDayName(date)}</div>
+                  <div class="day-date">${formatDate(date)}</div>
+                </div>
+                <div class="day-count">${posts.length} post${posts.length !== 1 ? 's' : ''}</div>
               </div>
-            </div>
+              <div class="day-posts">
           `;
+
+          if (posts.length === 0) {
+            html += '<div class="empty-day">No posts scheduled</div>';
+          }
+
+          posts.forEach(post => {
+            const s = post.status || 'planned';
+            const slug = post.suggestedSlug || '';
+            const genBtn = s === 'planned' && slug
+              ? `<button class="btn btn-primary" style="font-size:11px; padding:2px 8px; margin-top:6px;" onclick="runAction('generate',{client:'${data.client}',slug:'${slug}'})">Generate</button>`
+              : '';
+            html += `
+              <div class="post-card status-${s}">
+                <div class="post-title">${post.suggestedTitle || 'Untitled'}</div>
+                <div class="post-keyword">${post.keyword || ''}</div>
+                <div class="post-meta">
+                  <span class="status-badge ${s}">${s}</span>
+                  ${(post.categories || []).map(c => `<span class="tag category">${c}</span>`).join('')}
+                  <span class="tag words">${post.targetWordCount || 0} words</span>
+                </div>
+                ${genBtn}
+              </div>
+            `;
+          });
+
+          html += '</div></div>';
         });
 
-        html += '</div></div>';
-      });
-
-      html += '</div>';
+        html += '</div>';
+      }
 
       // Keyword Bank
       const keywords = data.keywordBank || [];
@@ -459,6 +951,9 @@
 
       content.innerHTML = html;
     }
+
+    // Init
+    loadClients();
   </script>
 </body>
 </html>
