@@ -1,0 +1,19 @@
+{
+  "client": "example",
+  "weekOf": "",
+  "defaults": {
+    "author": "",
+    "categories": [],
+    "language": "en"
+  },
+  "keywordBank": [
+    {
+      "keyword": "",
+      "relatedKeywords": [],
+      "priority": "high",
+      "intent": "informational",
+      "notes": ""
+    }
+  ],
+  "schedule": {}
+}

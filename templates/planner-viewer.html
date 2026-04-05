@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog Planner Viewer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1117;
+      color: #e1e4e8;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      color: #f0f3f6;
+    }
+
+    .header-meta {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      font-size: 14px;
+      color: #8b949e;
+    }
+
+    .client-badge {
+      background: #1f2937;
+      border: 1px solid #374151;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-weight: 500;
+      color: #60a5fa;
+    }
+
+    .drop-zone {
+      border: 2px dashed #30363d;
+      border-radius: 12px;
+      padding: 48px;
+      text-align: center;
+      margin-bottom: 32px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: #58a6ff;
+      background: rgba(88, 166, 255, 0.05);
+    }
+
+    .drop-zone p { color: #8b949e; font-size: 15px; }
+    .drop-zone .hint { font-size: 13px; color: #6e7681; margin-top: 8px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-card .number {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-card .label {
+      font-size: 12px;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .day-column {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .day-header {
+      padding: 12px 16px;
+      background: #1c2129;
+      border-bottom: 1px solid #21262d;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .day-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .day-date {
+      font-size: 12px;
+      color: #8b949e;
+    }
+
+    .day-count {
+      font-size: 12px;
+      color: #8b949e;
+      background: #21262d;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .day-posts {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .post-card {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 12px;
+      border-left: 3px solid #30363d;
+      transition: border-color 0.2s;
+    }
+
+    .post-card:hover { border-color: #58a6ff; }
+
+    .post-card.status-planned { border-left-color: #6e7681; }
+    .post-card.status-generating { border-left-color: #d29922; }
+    .post-card.status-generated { border-left-color: #58a6ff; }
+    .post-card.status-published { border-left-color: #3fb950; }
+
+    .post-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      color: #f0f3f6;
+    }
+
+    .post-keyword {
+      font-size: 12px;
+      color: #58a6ff;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #21262d;
+      color: #8b949e;
+    }
+
+    .tag.category { background: #1a2332; color: #58a6ff; }
+    .tag.words { background: #1a2322; color: #3fb950; }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .status-badge.planned { background: #21262d; color: #8b949e; }
+    .status-badge.generating { background: #2d2200; color: #d29922; }
+    .status-badge.generated { background: #0c2d6b; color: #58a6ff; }
+    .status-badge.published { background: #0f2d16; color: #3fb950; }
+
+    .empty-day {
+      text-align: center;
+      padding: 20px;
+      color: #484f58;
+      font-size: 13px;
+    }
+
+    .keyword-bank {
+      margin-top: 32px;
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .keyword-bank h2 {
+      padding: 16px;
+      font-size: 16px;
+      border-bottom: 1px solid #21262d;
+      background: #1c2129;
+    }
+
+    .keyword-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .keyword-table th {
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 12px;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #21262d;
+    }
+
+    .keyword-table td {
+      padding: 10px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid #21262d;
+    }
+
+    .priority-high { color: #f85149; }
+    .priority-medium { color: #d29922; }
+    .priority-low { color: #8b949e; }
+
+    input[type="file"] { display: none; }
+
+    @media (max-width: 768px) {
+      body { padding: 16px; }
+      .week-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <div class="header">
+      <h1>Blog Planner</h1>
+    </div>
+
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+      <p>Drop a <strong>planner.json</strong> file here or click to browse</p>
+      <p class="hint">Supports any client's planner.json file</p>
+    </div>
+    <input type="file" id="fileInput" accept=".json">
+
+    <div id="content" style="display: none;"></div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const content = document.getElementById('content');
+
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) loadFile(file);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) loadFile(file);
+    });
+
+    function loadFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          render(data);
+        } catch (err) {
+          alert('Invalid JSON file: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function getDayName(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { weekday: 'long' });
+    }
+
+    function formatDate(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function render(data) {
+      dropZone.style.display = 'none';
+      content.style.display = 'block';
+
+      const schedule = data.schedule || {};
+      const dates = Object.keys(schedule).sort();
+
+      let totalPosts = 0;
+      let planned = 0, generating = 0, generated = 0, published = 0;
+      let totalWords = 0;
+
+      dates.forEach(date => {
+        schedule[date].forEach(post => {
+          totalPosts++;
+          totalWords += post.targetWordCount || 0;
+          if (post.status === 'planned') planned++;
+          else if (post.status === 'generating') generating++;
+          else if (post.status === 'generated') generated++;
+          else if (post.status === 'published') published++;
+        });
+      });
+
+      let html = `
+        <div class="header">
+          <h1>Blog Planner</h1>
+          <div class="header-meta">
+            <span class="client-badge">${data.client || 'Unknown Client'}</span>
+            <span>Week of ${data.weekOf || 'N/A'}</span>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="number">${totalPosts}</div>
+            <div class="label">Total Posts</div>
+          </div>
+          <div class="stat-card">
+            <div class="number" style="color: #6e7681">${planned}</div>
+            <div class="label">Planned</div>
+          </div>
+          <div class="stat-card">
+            <div class="number" style="color: #d29922">${generating}</div>
+            <div class="label">Generating</div>
+          </div>
+          <div class="stat-card">
+            <div class="number" style="color: #58a6ff">${generated}</div>
+            <div class="label">Generated</div>
+          </div>
+          <div class="stat-card">
+            <div class="number" style="color: #3fb950">${published}</div>
+            <div class="label">Published</div>
+          </div>
+          <div class="stat-card">
+            <div class="number">${(totalWords / 1000).toFixed(1)}k</div>
+            <div class="label">Total Words</div>
+          </div>
+        </div>
+
+        <div class="week-grid">
+      `;
+
+      dates.forEach(date => {
+        const posts = schedule[date];
+        html += `
+          <div class="day-column">
+            <div class="day-header">
+              <div>
+                <div class="day-name">${getDayName(date)}</div>
+                <div class="day-date">${formatDate(date)}</div>
+              </div>
+              <div class="day-count">${posts.length} post${posts.length !== 1 ? 's' : ''}</div>
+            </div>
+            <div class="day-posts">
+        `;
+
+        if (posts.length === 0) {
+          html += '<div class="empty-day">No posts scheduled</div>';
+        }
+
+        posts.forEach(post => {
+          const status = post.status || 'planned';
+          html += `
+            <div class="post-card status-${status}">
+              <div class="post-title">${post.suggestedTitle || 'Untitled'}</div>
+              <div class="post-keyword">${post.keyword || ''}</div>
+              <div class="post-meta">
+                <span class="status-badge ${status}">${status}</span>
+                ${(post.categories || []).map(c => `<span class="tag category">${c}</span>`).join('')}
+                <span class="tag words">${post.targetWordCount || 0} words</span>
+              </div>
+            </div>
+          `;
+        });
+
+        html += '</div></div>';
+      });
+
+      html += '</div>';
+
+      // Keyword Bank
+      const keywords = data.keywordBank || [];
+      if (keywords.length > 0) {
+        html += `
+          <div class="keyword-bank">
+            <h2>Keyword Bank (${keywords.length} keywords)</h2>
+            <table class="keyword-table">
+              <thead>
+                <tr>
+                  <th>Keyword</th>
+                  <th>Related</th>
+                  <th>Priority</th>
+                  <th>Intent</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+        `;
+
+        keywords.forEach(kw => {
+          html += `
+            <tr>
+              <td><strong>${kw.keyword || ''}</strong></td>
+              <td>${(kw.relatedKeywords || []).join(', ')}</td>
+              <td><span class="priority-${kw.priority || 'low'}">${kw.priority || '-'}</span></td>
+              <td>${kw.intent || '-'}</td>
+              <td style="color: #8b949e">${kw.notes || '-'}</td>
+            </tr>
+          `;
+        });
+
+        html += '</tbody></table></div>';
+      }
+
+      content.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
